@@ -1,0 +1,254 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Voice Converter</title>
+
+    <style>
+
+/* General page styling */
+body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    color: white;
+    text-align: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 40px 20px;
+    box-sizing: border-box;
+}
+
+/* Main heading */
+h1 {
+    font-size: 40px;
+    color: #38bdf8;
+    margin-bottom: 15px;
+}
+
+/* Paragraph */
+p {
+    font-size: 17px;
+    color: #cbd5e1;
+    margin-bottom: 40px;
+}
+
+/* Section headings */
+h2 {
+    color: #f8fafc;
+    margin-top: 35px;
+}
+
+/* Text input area */
+textarea {
+    width: 80%;
+    max-width: 500px;
+    height: 120px;
+    padding: 15px;
+    font-size: 16px;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    resize: vertical;
+    box-sizing: border-box;
+}
+
+/* Buttons */
+button {
+    background: #38bdf8;
+    color: #0f172a;
+    padding: 12px 25px;
+    font-size: 16px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 15px;
+    transition: 0.3s;
+}
+
+/* Button hover effect */
+button:hover {
+    background: #0ea5e9;
+    transform: scale(1.05);
+}
+
+</style>
+
+
+</head>
+
+<body>
+
+    <h1>AI Voice Converter</h1>
+
+    <p>Welcome to my Text-to-Speech and Speech-to-Text application!</p>
+
+    <h2>Text-to-Speech</h2>
+
+    <textarea id="textInput" placeholder="Enter your text here..."></textarea>
+
+
+    <br><br>
+
+    
+    <button onclick="convertToSpeech()">Convert to Speech</button>
+
+
+    <button onclick="stopSpeech()">Stop Speaking</button>
+
+
+    
+    <h2>Speech-to-Text</h2>
+
+    <button id="recordButton" onclick="startRecording()">
+       Start Recording
+    </button>
+
+    <button id="stopRecordButton" onclick="stopRecording()" disabled>
+       Stop Recording
+    </button>
+
+    <p id="recordingStatus">
+       Click Start Recording to begin speaking.
+    </p>
+
+    <textarea
+       id="speechOutput"
+       placeholder="Your spoken words will appear here..."
+       readonly>
+    </textarea>
+
+
+
+    <script>
+
+function convertToSpeech() {
+
+    // Get the text entered by the user
+    let text = document.getElementById("textInput").value;
+
+    // Check if the text box is empty
+    if (text.trim() === "") {
+        alert("Please enter some text!");
+        return;
+    }
+
+    // Create a speech object
+    let speech = new SpeechSynthesisUtterance(text);
+
+    // Set voice properties
+    speech.lang = "en-US";
+    speech.rate = 1;
+    speech.pitch = 1;
+
+    // Stop any previous speech
+    window.speechSynthesis.cancel();
+
+    // Speak the entered text
+    window.speechSynthesis.speak(speech);
+}
+
+
+
+// Speech-to-Text using the browser microphone
+
+function stopSpeech() {
+    window.speechSynthesis.cancel();
+}
+
+// Store the speech recognition object
+let recognition = null;
+let isRecording = false;
+
+// START RECORDING
+function startRecording() {
+
+    const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        alert("Please use Google Chrome for Speech-to-Text.");
+        return;
+    }
+
+    recognition = new SpeechRecognition();
+
+    recognition.lang = "en-IN";
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    const status = document.getElementById("recordingStatus");
+    const output = document.getElementById("speechOutput");
+    const startButton = document.getElementById("recordButton");
+    const stopButton = document.getElementById("stopRecordButton");
+
+    output.value = "";
+
+    recognition.onstart = function() {
+        isRecording = true;
+        status.innerText = "Recording... Speak now!";
+        startButton.disabled = true;
+        stopButton.disabled = false;
+    };
+
+    recognition.onresult = function(event) {
+        let transcript = "";
+
+        for (let i = 0; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+        }
+
+        output.value = transcript;
+    };
+
+    recognition.onerror = function(event) {
+        status.innerText = "Error: " + event.error;
+    };
+
+    recognition.onend = function() {
+        isRecording = false;
+        startButton.disabled = false;
+        stopButton.disabled = true;
+
+        if (status.innerText === "Recording... Speak now!" ||
+            status.innerText === "Stopping recording...") {
+            status.innerText = "Recording stopped.";
+        }
+    };
+
+    try {
+        recognition.start();
+    } catch (error) {
+        status.innerText = "Unable to start recording.";
+        startButton.disabled = false;
+        stopButton.disabled = true;
+    }
+}
+
+// STOP RECORDING
+function stopRecording() {
+
+    if (recognition && isRecording) {
+        recognition.stop();
+
+        document.getElementById("recordingStatus").innerText =
+            "Stopping recording...";
+    }
+}
+
+
+
+
+
+</script>
+
+
+</body>
+
+</html>
+
